@@ -20,7 +20,7 @@ from PIL import Image
 
 import karte as stadtkarte
 from logo import favicon, logo
-from inhalt import DESKTOP, GITHUB, IN_ARBEIT, PERSON, PROJEKTE, PROJEKTE_ORDNER
+from inhalt import DESKTOP, GESUNDHEIT, GITHUB, IN_ARBEIT, PERSON, PROJEKTE, PROJEKTE_ORDNER
 
 HIER = Path(__file__).parent
 SITE = HIER / "site"
@@ -28,6 +28,9 @@ SCHRIFT = HIER / "schrift"
 ZIP = DESKTOP / "Portfolio" / "portfolio-website.zip"
 GEWICHTE = (400, 600, 700)
 REIHE = "Leipzig in Daten"
+# Reihen auf der Startseite: Name, Anker, Projekte, noch in Arbeit, Zeichen der Reihe
+REIHEN = [(REIHE, "projekte", PROJEKTE, IN_ARBEIT, "signet"),
+          ("Gesundheit in Daten", "gesundheit", GESUNDHEIT, [], "signet-gesundheit")]
 
 
 # --- Dateien vorbereiten -------------------------------------------------------------------
@@ -77,7 +80,13 @@ def dateien_vorbereiten():
     webp(erstes / "signet.png", SITE / "bilder" / "signet.webp", 96, 90)
     (SITE / "bilder" / "logo.svg").write_text(favicon(), encoding="utf-8")
 
-    for p in PROJEKTE:
+    gesundheit = PROJEKTE_ORDNER / GESUNDHEIT[0]["repo"] / "results" / "report"
+    webp(gesundheit / "signet.png", SITE / "bilder" / "signet-gesundheit.webp", 96, 90)
+
+    for reihe, _, liste, _, _ in REIHEN:
+        for p in liste:
+            p["reihe"] = reihe
+    for p in PROJEKTE + GESUNDHEIT:
         report = PROJEKTE_ORDNER / p["repo"] / "results" / "report"
         p["koepfe"] = json.loads((report / "koepfe.json").read_text(encoding="utf-8"))
         for b in (800, 1600):
@@ -86,6 +95,12 @@ def dateien_vorbereiten():
                           for a in p["abbildungen"]}
         shutil.copy(p["pdf"], SITE / "berichte" / f"{p['slug']}.pdf")
         p["pdf_groesse"] = mb(p["pdf"])
+        if p.get("dashboard"):  # interaktive Seite aus dem Projekt, mit Link zurück zur Projektseite
+            ziel = SITE / p["slug"] / "dashboard"
+            shutil.copytree(PROJEKTE_ORDNER / p["repo"] / "results" / "dashboard", ziel)
+            seite_html = (ziel / "index.html").read_text(encoding="utf-8")
+            (ziel / "index.html").write_text(seite_html.replace(
+                "<!--ZURUECK-->", '<a class="zurueck" href="../">← Zur Projektseite</a>'), encoding="utf-8")
 
 
 # --- HTML-Bausteine ------------------------------------------------------------------------
@@ -108,7 +123,7 @@ def seite(titel: str, beschreibung: str, inhalt: str, tiefe: int = 0) -> str:
 <header class="kopfleiste">
   <div class="rahmen kopfleiste-innen">
     <a class="marke" href="{w}./">{logo()}{escape(PERSON['name'])}</a>
-    <nav><a href="{w}./#projekte">Projekte</a></nav>
+    <nav><a href="{w}./#projekte">Leipzig</a><a href="{w}./#gesundheit">Gesundheit</a></nav>
   </div>
 </header>
 <main>
@@ -135,19 +150,20 @@ def bild(p, breite_css: str, wurzel: str, prio: bool) -> str:
     attr = ' fetchpriority="high"' if prio else ' loading="lazy"'
     return (f'<img src="{wurzel}bilder/{s}-800.webp" srcset="{wurzel}bilder/{s}-800.webp 800w, '
             f'{wurzel}bilder/{s}-1600.webp 1600w" sizes="{breite_css}" width="{w}" height="{h}" '
-            f'alt="{escape(p["foto"][0])}" style="view-transition-name: foto-{s}"{attr}>')
+            f'alt="{escape(p["foto"][0] if p["foto"] else p["titelbild_text"])}" style="view-transition-name: foto-{s}"{attr}>')
 
 
 def karte(i: int, p) -> str:
+    dash = f'<a href="{p['slug']}/dashboard/">Dashboard</a>' if p.get("dashboard") else ""
     return f"""<article class="karte">
   <div class="karte-bild">{bild(p, "(min-width: 900px) 560px, 100vw", "", i == 0)}<span class="nr">Nr. {i + 1}</span></div>
   <div class="karte-text">
-    <p class="dach">{REIHE} · Nr. {i + 1}</p>
+    <p class="dach">{p['reihe']} · Nr. {i + 1}</p>
     <h3><a class="ganz" href="{p['slug']}/">{escape(p['titel'])}</a></h3>
     <p class="kern">{escape(p['kernaussage'])}</p>
     {themen(p['themen'])}
     <div class="links">
-      <a href="berichte/{p['slug']}.pdf">Bericht <small>PDF, {p['pdf_groesse']}</small></a>
+      {dash}<a href="berichte/{p['slug']}.pdf">Bericht <small>PDF, {p['pdf_groesse']}</small></a>
       <a href="{GITHUB}/{p['repo']}">Code auf GitHub</a>
     </div>
   </div>
@@ -167,14 +183,17 @@ def karte_in_arbeit(nr: int, p) -> str:
 
 
 def kartenraster() -> str:
-    karten = "\n".join(karte(i, p) for i, p in enumerate(PROJEKTE))
-    karten += "\n" + "\n".join(karte_in_arbeit(len(PROJEKTE) + j + 1, p) for j, p in enumerate(IN_ARBEIT))
-    return f"""<section class="rahmen" id="projekte">
-  <h2 class="abschnitt">Die Reihe „{REIHE}“</h2>
+    teile = []
+    for reihe, anker, liste, arbeit, signet in REIHEN:
+        karten = "\n".join(karte(i, p) for i, p in enumerate(liste))
+        karten += "\n" + "\n".join(karte_in_arbeit(len(liste) + j + 1, p) for j, p in enumerate(arbeit))
+        teile.append(f"""<section class="rahmen reihe" id="{anker}">
+  <h2 class="abschnitt"><img src="bilder/{signet}.webp" alt="" width="28" height="30">Die Reihe „{reihe}“</h2>
   <div class="raster">
 {karten}
   </div>
-</section>"""
+</section>""")
+    return "\n".join(teile)
 
 
 def startseite_karte() -> str:
@@ -244,7 +263,7 @@ def startseite_karte() -> str:
     return seite(f"{PERSON['name']} · {REIHE}", PERSON["lead"], inhalt)
 
 
-def projektseite(i: int, p) -> str:
+def projektseite(i: int, p, liste: list) -> str:
     s, nr = p["slug"], i + 1
     kacheln = "".join(f'<div class="kachel"><span class="zahl">{escape(z)}</span><span>{escape(t)}</span></div>'
                       for z, t in p["kacheln"])
@@ -261,29 +280,34 @@ def projektseite(i: int, p) -> str:
   <details><summary>So liest man das Bild</summary><p>{escape(lese)}</p></details>
   <figcaption>{escape(k.get('quellen', ''))}</figcaption>
 </figure>""")
-    titel_foto, urheber, lizenz, lizenz_url = p["foto"]
+    if p["foto"]:
+        titel_foto, urheber, lizenz, lizenz_url = p["foto"]
+        nachweis = f'{escape(titel_foto)}. Foto: {escape(urheber)}, <a href="{lizenz_url}">{lizenz}</a>, bearbeitet'
+    else:
+        nachweis = escape(p["titelbild_text"])
+    dash = (f'<a class="knopf voll" href="dashboard/">Dashboard öffnen</a>' if p.get("dashboard") else "")
     nachbarn = []
     if i > 0:
-        v = PROJEKTE[i - 1]
+        v = liste[i - 1]
         nachbarn.append(f'<a href="../{v["slug"]}/"><small>← Nr. {i}</small>{escape(v["titel"])}</a>')
-    if i + 1 < len(PROJEKTE):
-        n = PROJEKTE[i + 1]
+    if i + 1 < len(liste):
+        n = liste[i + 1]
         nachbarn.append(f'<a class="rechts" href="../{n["slug"]}/"><small>Nr. {i + 2} →</small>{escape(n["titel"])}</a>')
     inhalt = f"""<div class="rahmen">
 <a class="zurueck" href="../">← Alle Projekte</a>
 <section class="projekt-kopf">
   <div>
-    <p class="dach">{REIHE} · Nr. {nr}</p>
+    <p class="dach">{p['reihe']} · Nr. {nr}</p>
     <h1>{escape(p['titel'])}</h1>
     <p class="lead">{escape(p['untertitel'])}</p>
     {themen(p['themen'])}
     <div class="knoepfe">
-      <a class="knopf voll" href="../berichte/{s}.pdf">Bericht lesen <small>PDF, {p['pdf_groesse']}</small></a>
+      {dash}<a class="knopf{'' if dash else ' voll'}" href="../berichte/{s}.pdf">Bericht lesen <small>PDF, {p['pdf_groesse']}</small></a>
       <a class="knopf" href="{GITHUB}/{p['repo']}">Code auf GitHub</a>
     </div>
   </div>
   <figure class="titelfoto">{bild(p, "(min-width: 900px) 540px, 100vw", "../", True)}
-    <figcaption>{escape(titel_foto)}. Foto: {escape(urheber)}, <a href="{lizenz_url}">{lizenz}</a>, bearbeitet</figcaption>
+    <figcaption>{nachweis}</figcaption>
   </figure>
 </section>
 <section class="kacheln">{kacheln}</section>
@@ -336,9 +360,10 @@ def bauen(mit_zip: bool):
     (SITE / "index.html").write_text(startseite_karte(), encoding="utf-8")
     (SITE / "datenschutz").mkdir()
     (SITE / "datenschutz" / "index.html").write_text(datenschutzseite(), encoding="utf-8")
-    for i, p in enumerate(PROJEKTE):
-        (SITE / p["slug"]).mkdir()
-        (SITE / p["slug"] / "index.html").write_text(projektseite(i, p), encoding="utf-8")
+    for _, _, liste, _, _ in REIHEN:
+        for i, p in enumerate(liste):
+            (SITE / p["slug"]).mkdir(exist_ok=True)
+            (SITE / p["slug"] / "index.html").write_text(projektseite(i, p, liste), encoding="utf-8")
     groesse = sum(f.stat().st_size for f in SITE.rglob("*") if f.is_file())
     print(f"site/ gebaut: {groesse / 1e6:.1f} MB")
     if mit_zip:

@@ -246,3 +246,7 @@ small { font-size: 0.8em; font-weight: 400; opacity: 0.8; }
 .textseite h2 { font-size: 1.2rem; margin: 32px 0 8px; }
 .textseite p { color: var(--leise); margin: 0; }
 .textseite a, .fuss a { color: var(--navy); }
+
+/* Zwei Reihen auf der Startseite (Leipzig, Gesundheit) */
+.reihe + .reihe { margin-top: 80px; }
+.abschnitt img { display: inline-block; height: 1.05em; width: auto; margin-right: 12px; vertical-align: -0.14em; }

@@ -119,3 +119,41 @@ IN_ARBEIT = [
         "stand": "erscheint Anfang 2027",
     },
 ]
+
+# Zweite Reihe: offene Gesundheitsdaten (Bewerbung Data Science/BI im Gesundheitswesen, seit 30.11.2026)
+GESUNDHEIT = [
+    {
+        "slug": "krankenhausfaelle",
+        "repo": "krankenhausfaelle-kreise",
+        "titel": "Krankenhausfälle der deutschen Kreise 2016 bis 2024",
+        "untertitel": "Wo Menschen häufiger ins Krankenhaus kommen, als ihr Alter erwarten lässt, und warum "
+                      "ein Teil davon an den Landesgrenzen hängt",
+        "kernaussage": "An Landesgrenzen springen die Krankenhausfälle: Ein Teil der Unterschiede liegt am "
+                       "System, nicht an der Gesundheit.",
+        "pdf": DESKTOP / "Krankenhausfaelle" / "Krankenhausfaelle-der-Kreise_2026-12.pdf",
+        "foto": None,  # Titelbild ist eine eigene Datengrafik
+        "titelbild_text": "Spike-Karte aus den Daten: jeder Kreis ein Zacken, Höhe und Farbe zeigen die "
+                          "Fälle gegenüber der Erwartung. Eigene Darstellung",
+        "themen": ["SQL und DuckDB", "Standardisierung", "Permutationstest", "Dashboard"],
+        "steckbrief": [
+            ("Frage", "Wo landen Menschen häufiger im Krankenhaus, als ihr Alter erwarten lässt, und liegt "
+                      "das an der Gesundheit oder am System?"),
+            ("Daten", "Diagnosestatistik der Krankenhäuser nach Wohnort-Kreis, Altersgruppe und 23 "
+                      "Diagnosegruppen, 2016 bis 2024, dazu die Bevölkerung nach Altersjahren "
+                      "(Regionaldatenbank Deutschland)."),
+            ("Methode", "ETL mit SQL in ein Sternschema (DuckDB), altersbereinigtes Fallverhältnis (O/E) mit "
+                        "Zufallsbereich, Fingerabdruck und Zwillingskreise, ein Grenz-Test mit Permutationen, "
+                        "Rückgang nach Corona je Kreis."),
+            ("Prüfung", "Geheimhaltung, Gebietsreformen und Zensus-Sprung je Kreis geprüft, Datenbrüche "
+                        "markiert, neun Messeffekte mit ihrer Größe beziffert."),
+        ],
+        "kacheln": [
+            ("2,2-mal", "so oft ins Krankenhaus in Herne wie in Karlsruhe, nach Abzug des Alters"),
+            ("+25 %", "größerer Unterschied zwischen Nachbarkreisen über eine Landesgrenze"),
+            ("−11 %", "Krankenhausfälle 2024 gegenüber 2019, altersbereinigt"),
+            ("400", "Kreise im Dashboard, 18 Diagnosegruppen, 9 Jahre"),
+        ],
+        "abbildungen": ["karte_niveau", "grenzsprung", "corona_rueckkehr", "fingerabdruck_14713"],
+        "dashboard": True,
+    },
+]
