@@ -12,10 +12,12 @@ GITHUB = "https://github.com/FynKnorn"
 
 PERSON = {
     "name": "Fyn Knorn",
-    "kicker": "Leipzig in Daten",
-    "titel": "Offene Daten über Leipzig, so aufbereitet, dass man sie versteht.",
-    "lead": "Stadtentwicklung, Klima und Mobilität in Leipzig, untersucht mit offenen Daten "
-            "und als Bericht für alle aufgeschrieben.",
+    "kicker": "Gesundheit in Daten · Leipzig in Daten",
+    "titel": "Offene Daten, so aufbereitet, dass man sie versteht.",
+    "lead": "Zwei Berichtsreihen über Gesundheit in Deutschland und über Leipzig, von Krankenhausfällen und "
+            "KI bis zu Stadtentwicklung, Klima und Mobilität. Jedes Projekt ist als Bericht für alle "
+            "aufgeschrieben, mit Dashboard oder Karte und offenem Code.",
+    "seitentitel": "Data Science mit offenen Daten",
     "mail": "fynyork@gmail.com",
 }
 

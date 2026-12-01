@@ -261,7 +261,7 @@ def startseite_karte() -> str:
 <script>
 {(HIER / "karte.js").read_text(encoding="utf-8")}
 </script>"""
-    return seite(f"{PERSON['name']} · {REIHE}", PERSON["lead"], inhalt)
+    return seite(f"{PERSON['name']} · {PERSON['seitentitel']}", PERSON["lead"], inhalt)
 
 
 def projektseite(i: int, p, liste: list) -> str:
