@@ -29,8 +29,9 @@ ZIP = DESKTOP / "Portfolio" / "portfolio-website.zip"
 GEWICHTE = (400, 600, 700)
 REIHE = "Leipzig in Daten"
 # Reihen auf der Startseite: Name, Anker, Projekte, noch in Arbeit, Zeichen der Reihe
-REIHEN = [(REIHE, "projekte", PROJEKTE, IN_ARBEIT, "signet"),
-          ("Gesundheit in Daten", "gesundheit", GESUNDHEIT, [], "signet-gesundheit")]
+# Reihenfolge auf der Startseite (seit 2.12. Gesundheit zuerst, für die Bewerbung bei 4K ANALYTICS)
+REIHEN = [("Gesundheit in Daten", "gesundheit", GESUNDHEIT, [], "signet-gesundheit"),
+          (REIHE, "projekte", PROJEKTE, IN_ARBEIT, "signet")]
 
 
 # --- Dateien vorbereiten -------------------------------------------------------------------
@@ -123,7 +124,7 @@ def seite(titel: str, beschreibung: str, inhalt: str, tiefe: int = 0) -> str:
 <header class="kopfleiste">
   <div class="rahmen kopfleiste-innen">
     <a class="marke" href="{w}./">{logo()}{escape(PERSON['name'])}</a>
-    <nav><a href="{w}./#projekte">Leipzig</a><a href="{w}./#gesundheit">Gesundheit</a></nav>
+    <nav><a href="{w}./#gesundheit">Gesundheit</a><a href="{w}./#projekte">Leipzig</a></nav>
   </div>
 </header>
 <main>
@@ -360,6 +361,9 @@ def bauen(mit_zip: bool):
     (SITE / "index.html").write_text(startseite_karte(), encoding="utf-8")
     (SITE / "datenschutz").mkdir()
     (SITE / "datenschutz" / "index.html").write_text(datenschutzseite(), encoding="utf-8")
+    # Alte Netlify-Adresse dauerhaft auf die eigene Domain umleiten (Pfad bleibt erhalten)
+    (SITE / "_redirects").write_text(
+        "https://fyn-knorn.netlify.app/* https://fynknorn.de/:splat 301!\n", encoding="utf-8")
     for _, _, liste, _, _ in REIHEN:
         for i, p in enumerate(liste):
             (SITE / p["slug"]).mkdir(exist_ok=True)
