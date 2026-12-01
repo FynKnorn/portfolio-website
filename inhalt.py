@@ -156,4 +156,38 @@ GESUNDHEIT = [
         "abbildungen": ["karte_niveau", "grenzsprung", "corona_rueckkehr", "fingerabdruck_14713"],
         "dashboard": True,
     },
+    {
+        "slug": "kodierhelfer",
+        "repo": "icd-kodierhelfer",
+        "titel": "Ein KI-Kodierhelfer für die ICD‑10‑GM 2026 im Test",  # geschützte Bindestriche
+        "untertitel": "Wie oft ein kleines, kostenloses Sprachmodell auf dem Laptop den richtigen Diagnoseschlüssel "
+                      "findet, wann ein Mensch genauer hinsehen sollte und worauf sich aufbauen lässt",
+        "kernaussage": "Schon ein kleines, kostenloses Modell macht die Suche im Katalog besser, und das Gerüst aus "
+                       "Testfällen, Suche und Bewertung trägt auch ein stärkeres.",
+        "pdf": DESKTOP / "ICD-Kodierhelfer" / "ICD-Kodierhelfer_2026-12.pdf",
+        "foto": None,  # Titelbild ist eine eigene Grafik
+        "titelbild_text": "Ausschnitt aus den 14.370 kodierbaren Codes der ICD-10-GM 2026, hervorgehoben E11.74 "
+                          "(Typ-2-Diabetes mit diabetischem Fußsyndrom). Eigene Darstellung",
+        "themen": ["Sprachmodell lokal", "RAG mit BM25", "Evaluation", "Dashboard"],
+        "steckbrief": [
+            ("Frage", "Wie gut schlägt ein KI-Assistent zu einer Diagnose in Alltagssprache den passenden "
+                      "ICD-10-GM-Code vor, und wann sollte er lieber „unsicher“ sagen?"),
+            ("Daten", "Der amtliche Katalog ICD-10-GM 2026 des BfArM mit Systematik und Alphabetischem Verzeichnis. "
+                      "Dazu 347 Testfälle mit bekannter Lösung, davon 294 Einträge aus dem Alphabet und 53 selbst "
+                      "geschriebene Diagnosezeilen, und 6 Zeilen ohne Diagnose."),
+            ("Methode", "Katalog aus ClaML in DuckDB, eine Textsuche (BM25 über Buchstabengruppen) liefert 20 "
+                        "Kandidaten, ein kleines lokales Sprachmodell (gemma3:4b über Ollama) wählt einen davon oder "
+                        "sagt „unsicher“. Verglichen mit der Suche allein und dem Modell allein."),
+            ("Prüfung", "Übungs- und Testteil getrennt, 95-%-Bereiche und gepaarter McNemar-Test, Kalibrierung der "
+                        "Selbsteinschätzung und alle Fehler bei den handgeschriebenen Zeilen von Hand eingeordnet."),
+        ],
+        "kacheln": [
+            ("42 % | 51 %", "richtiger Code mit KI und Suche (Alphabet | handgeschrieben), Suche allein 36 %"),
+            ("+15 Punkte", "gegenüber der Suche allein bei handgeschriebenen Zeilen (p = 0,02)"),
+            ("95 % → 42 %", "angegebene Sicherheit des Modells und tatsächliche Trefferquote"),
+            ("58 % | 19 %", "richtig bei grüner und gelber Ampel"),
+        ],
+        "abbildungen": ["ablauf", "vergleich", "ampel", "fehler"],
+        "dashboard": True,
+    },
 ]
